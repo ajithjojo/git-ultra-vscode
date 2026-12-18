@@ -4,3 +4,7 @@ dist/
 *.vsix
 .DS_Store
 *.log
+docs/DEVELOPMENT.md
+docs/branding/prompt.txt
+docs/screenshots/dark.png
+docs/screenshots/light.png
