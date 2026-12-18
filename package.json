@@ -1,0 +1,145 @@
+{
+  "name": "git-ultra",
+  "displayName": "Git Ultra",
+  "description": "Review diffs, commit checked files, explore the Git tree and rebase branches in VS Code.",
+  "version": "0.1.5",
+  "publisher": "getecz",
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#101936",
+    "theme": "dark"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "keywords": [
+    "git",
+    "selective commit",
+    "branches",
+    "diff",
+    "git graph",
+    "rebase"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "git-ultra",
+          "title": "Git Ultra",
+          "icon": "media/activity-bar.svg"
+        }
+      ]
+    },
+    "views": {
+      "git-ultra": [
+        {
+          "type": "webview",
+          "id": "git-ultra.changes",
+          "name": "Git Ultra"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "git-ultra.initialize",
+        "title": "Initialize Repository",
+        "category": "Git Ultra",
+        "icon": "$(repo-create)",
+        "enablement": "config.git.enabled && !git.missing"
+      },
+      {
+        "command": "git-ultra.refresh",
+        "title": "Refresh Changes",
+        "category": "Git Ultra",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "git-ultra.branches",
+        "title": "Switch or Create Branch",
+        "category": "Git Ultra",
+        "icon": "$(git-branch)"
+      },
+      {
+        "command": "git-ultra.tree",
+        "title": "Show Git Tree",
+        "category": "Git Ultra",
+        "icon": "$(repo-forked)"
+      },
+      {
+        "command": "git-ultra.rebase",
+        "title": "Rebase Current Branch Onto…",
+        "category": "Git Ultra",
+        "icon": "$(git-compare)"
+      },
+      {
+        "command": "git-ultra.rebaseContinue",
+        "title": "Continue Rebase",
+        "category": "Git Ultra",
+        "icon": "$(play)"
+      },
+      {
+        "command": "git-ultra.rebaseAbort",
+        "title": "Abort Rebase",
+        "category": "Git Ultra",
+        "icon": "$(discard)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "git-ultra.initialize",
+          "when": "view == git-ultra.changes && workspaceFolderCount > 1",
+          "group": "repositories"
+        },
+        {
+          "command": "git-ultra.refresh",
+          "when": "view == git-ultra.changes",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p . && node scripts/assets.cjs",
+    "watch": "node scripts/assets.cjs && tsc -p . --watch",
+    "test": "npm run compile && node --test test/*.test.cjs",
+    "test:host": "npm run compile && node scripts/host.cjs",
+    "package": "vsce package --no-dependencies --allow-missing-repository --out git-ultra.vsix",
+    "test:ui": "npm run compile && node scripts/host.cjs --ui"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.0",
+    "@types/vscode": "1.96.0",
+    "@vscode/codicons": "0.0.36",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^4.1.1",
+    "playwright-core": "^1.58.2",
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.18"
+    }
+  }
+}

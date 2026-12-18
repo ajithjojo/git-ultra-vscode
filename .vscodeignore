@@ -1,0 +1,16 @@
+.vscode/**
+.vscode-test/**
+**/.DS_Store
+docs/**
+gitultra.png
+media/git-ultra.svg
+src/**
+test/**
+scripts/**
+node_modules/**
+**/*.map
+**/*.ts
+*.vsix
+.gitignore
+tsconfig.json
+package-lock.json
