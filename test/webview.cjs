@@ -26,7 +26,7 @@ exports.run = async () => {
     await vscode.commands.executeCommand('git-ultra.changes.focus');
     const page = browser.contexts()[0].pages().find(p => p.url().includes('workbench'));
     page.setDefaultTimeout(10000);
-    const frame = await findWebview(page, '#initialize');
+    let frame = await findWebview(page, '#initialize');
     const loc = selector => frame.locator(selector);
     const count = () => loc('.file-row input:checked').count();
     const checkActions = async enabled => {
@@ -80,6 +80,8 @@ exports.run = async () => {
     fs.writeFileSync(path.join(empty, 'local.log'), 'private');
     const log = loc('.file-row').filter({ hasText: 'local.log' });
     await log.locator('.filename').click({ button: 'right' });
+    await page.getByText('Add to .gitignore', { exact: true }).waitFor();
+    await wait(400); // Allow the context menu to finish opening before clicking.
     await page.getByText('Add to .gitignore', { exact: true }).click();
     await log.waitFor({ state: 'detached' });
     assert.equal(localGit('check-ignore', 'local.log'), 'local.log');
@@ -100,6 +102,19 @@ exports.run = async () => {
     await graph('#changedFiles button').filter({ hasText: 'hello.txt' }).waitFor();
     assert.equal(await graph('.status').textContent(), 'A');
     await graph('#close').click();
+    await vscode.commands.executeCommand('workbench.view.explorer');
+    const activity = page.locator('.activitybar .action-item').filter({ has: page.locator('[aria-label^="Git Ultra"]') });
+    const badge = activity.locator('.badge-content');
+    fs.writeFileSync(path.join(empty, 'one.txt'), 'one');
+    await badge.filter({ hasText: /^1$/ }).waitFor();
+    fs.writeFileSync(path.join(empty, 'two.txt'), 'two');
+    await badge.filter({ hasText: /^2$/ }).waitFor();
+    fs.unlinkSync(path.join(empty, 'one.txt'));
+    fs.unlinkSync(path.join(empty, 'two.txt'));
+    await badge.waitFor({ state: 'hidden' });
+    console.log('✓ Activity Bar count updated and cleared while Explorer was open');
+    await vscode.commands.executeCommand('git-ultra.changes.focus');
+    frame = await findWebview(page, '#branch');
     localGit('tag', 'v1');
     localGit('switch', '-qc', 'base');
     fs.writeFileSync(path.join(empty, 'hello.txt'), 'New base\n');

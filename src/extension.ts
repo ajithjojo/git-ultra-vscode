@@ -124,10 +124,12 @@ class Sidebar implements vscode.WebviewViewProvider, vscode.Disposable {
   }
 
   private async render() {
-    if (!this.view?.visible) { return; }
+    const view = this.view;
+    if (!view) { return; }
     const version = ++this.renderVersion;
     const repo = this.current();
     if (!repo || !this.api) {
+      view.badge = undefined;
       const empty = !this.api ? 'Enable Git in VS Code to use Git Ultra.' :
         this.api.state === 'uninitialized' ? 'Finding repositories…' : 'No Git repository open';
       this.send({ type: 'state', empty, busy: this.busy, repositoryActions: this.api?.state === 'initialized' });
@@ -136,15 +138,22 @@ class Sidebar implements vscode.WebviewViewProvider, vscode.Disposable {
     let changes, rebase;
     try {
       const service = this.service(this.api, repo);
-      [changes, rebase] = await Promise.all([service.changes(), rebaseState(service)]);
+      [changes, rebase] = await Promise.all([service.changes(), view.visible ? rebaseState(service) : undefined]);
     } catch (error) {
-      if (version === this.renderVersion) {
+      if (version === this.renderVersion && view === this.view) {
+        view.badge = undefined;
+        if (!view.visible) { return; }
         this.send({ type: 'state', empty: 'Unable to load changes. Refresh to retry.' });
         this.notice(describeError(error), 'error');
       }
       return;
     }
-    if (version !== this.renderVersion || !this.view?.visible) { return; }
+    if (version !== this.renderVersion || view !== this.view) { return; }
+    const count = changes.length;
+    if (count !== (view.badge?.value ?? 0)) {
+      view.badge = count ? { value: count, tooltip: count === 1 ? '1 changed file' : count + ' changed files' } : undefined;
+    }
+    if (!view.visible) { return; }
     const head = repo.state.HEAD;
     const upstream = head?.upstream;
     const snapshot: Snapshot = {

@@ -2,7 +2,7 @@
   "name": "git-ultra",
   "displayName": "Git Ultra",
   "description": "Review diffs, commit checked files, explore the Git tree and rebase branches in VS Code.",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "publisher": "getecz",
   "icon": "media/icon.png",
   "galleryBanner": {
