@@ -45,6 +45,11 @@ async function run() {
         'workbench.startupEditor': 'none', 'security.workspace.trust.enabled': false
       }
     }));
+    if (ui) {
+      // Playwright can only interact with menus rendered in the workbench.
+      fs.mkdirSync(path.join(root, 'data/User'), { recursive: true });
+      fs.writeFileSync(path.join(root, 'data/User/settings.json'), JSON.stringify({ 'window.menuStyle': 'custom' }));
+    }
     await runTests({
       vscodeExecutablePath: process.env.VSCODE_EXECUTABLE_PATH || (fs.existsSync(local) ? local : undefined),
       extensionDevelopmentPath: path.resolve(__dirname, '..'),

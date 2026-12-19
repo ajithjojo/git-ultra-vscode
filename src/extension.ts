@@ -1,3 +1,4 @@
+import { addIgnoreRule } from './git/ignore';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import type { API, GitExtension, Repository } from './git/git';
@@ -11,7 +12,8 @@ import { chooseBranch, chooseInitFolder, chooseRebaseTarget, chooseRepository, c
 import { GitTree } from './ui/treePanel';
 
 const keyOf = (repo: Repository) => repo.rootUri.toString();
-const labels: Record<Action | 'commit', string> = {
+const labels: Record<Action | 'commit' | 'ignore', string> = {
+  ignore: 'Updating .gitignore…',
   refresh: 'Refreshing changes…', branches: 'Loading branches…', repositories: 'Choosing repository…',
   pull: 'Pulling…', push: 'Pushing…', fetch: 'Fetching…', commit: 'Committing…',
   rebase: 'Rebasing…', rebaseContinue: 'Continuing rebase…', rebaseAbort: 'Aborting rebase…'
@@ -167,6 +169,10 @@ class Sidebar implements vscode.WebviewViewProvider, vscode.Disposable {
     if (!this.view?.visible) { this.notice('Open a Git repository first.', 'info'); }
   }
 
+  ignore(context?: { repo: string; id: string }) {
+    if (context) { return this.receive({ type: 'ignore', repo: context.repo, id: context.id }); }
+  }
+
   private async initialize() {
     const api = this.api;
     if (!api || !vscode.workspace.isTrusted) {
@@ -243,6 +249,19 @@ class Sidebar implements vscode.WebviewViewProvider, vscode.Disposable {
       await repo.status();
       const previous = headKey(repo);
       switch (request.type) {
+        case 'ignore': {
+          const row = (await service.changes()).find(change => change.id === request.id);
+          if (!row) { throw new Error('This file changed. Refresh and select it again.'); }
+          const target = vscode.Uri.joinPath(repo.rootUri, '.gitignore');
+          if (vscode.workspace.textDocuments.some(doc => doc.isDirty && doc.uri.toString() === target.toString())) {
+            throw new Error('Save .gitignore before adding a rule.');
+          }
+          const added = await addIgnoreRule(target.fsPath, row.path);
+          await repo.status();
+          const result = added ? 'Added to .gitignore.' : 'Already in .gitignore.';
+          this.notice(row.status === 'U' ? result : result + ' Git still tracks this file.', 'info');
+          break;
+        }
         case 'refresh': this.notice('Changes refreshed.'); break;
         case 'branches': {
           const result = await chooseBranch(service);
@@ -384,6 +403,7 @@ export async function activate(context: vscode.ExtensionContext) {
   context.subscriptions.push(sidebar,
     vscode.workspace.registerTextDocumentContentProvider(emptyScheme, { provideTextDocumentContent: () => '' }),
     vscode.window.registerWebviewViewProvider('git-ultra.changes', sidebar),
+    vscode.commands.registerCommand('git-ultra.ignore', context => sidebar.ignore(context)),
     vscode.commands.registerCommand('git-ultra.initialize', () => sidebar.command('initialize')),
     vscode.commands.registerCommand('git-ultra.refresh', () => sidebar.command('refresh')),
     vscode.commands.registerCommand('git-ultra.branches', () => sidebar.command('branches')),

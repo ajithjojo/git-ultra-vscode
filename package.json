@@ -61,6 +61,10 @@
     },
     "commands": [
       {
+        "command": "git-ultra.ignore",
+        "title": "Add to .gitignore"
+      },
+      {
         "command": "git-ultra.initialize",
         "title": "Initialize Repository",
         "category": "Git Ultra",
@@ -105,6 +109,16 @@
       }
     ],
     "menus": {
+      "commandPalette": [
+        { "command": "git-ultra.ignore", "when": "false" }
+      ],
+      "webview/context": [
+        {
+          "command": "git-ultra.ignore",
+          "when": "webviewId == git-ultra.changes && webviewSection == gitUltraFile",
+          "group": "1_modification"
+        }
+      ],
       "view/title": [
         {
           "command": "git-ultra.initialize",

@@ -89,6 +89,10 @@ type Drafts = Record<string, Draft>;
   function fileRow(row: Row) {
     const wrapper = element('div', 'file-row');
     wrapper.setAttribute('role', 'listitem');
+    wrapper.dataset.vscodeContext = JSON.stringify({
+      webviewSection: 'gitUltraFile', preventDefaultContextMenuItems: true,
+      repo: state?.repo, id: row.id
+    });
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = checked.has(row.id);

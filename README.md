@@ -22,21 +22,21 @@ To commit locally from the message field, press **Cmd+Enter** on macOS or **Ctrl
 
 In this example, two of five files are checked. **Commit** includes the staged changes in `src/index.ts` and all the saved changes in `styles.css`. Later edits to `src/index.ts` stay in the working tree, and the unchecked `README.md` stays staged.
 
-| Dark theme | Light theme |
-| :---: | :---: |
+|                                                                                                                                 Dark theme                                                                                                                                  |                                                                                                                                     Light theme                                                                                                                                     |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
 | [<img src="https://raw.githubusercontent.com/ajithjojo/testrepo/refs/heads/main/dark.png" width="297" alt="Git Ultra in dark mode with index.ts marked Staged only and styles.css checked">](https://raw.githubusercontent.com/ajithjojo/testrepo/refs/heads/main/dark.png) | [<img src="https://raw.githubusercontent.com/ajithjojo/testrepo/refs/heads/main/light.png" width="297" alt="Git Ultra in light mode with the same two files checked and a commit message entered">](https://raw.githubusercontent.com/ajithjojo/testrepo/refs/heads/main/light.png) |
 
 ## What gets committed?
 
 Checking a box selects a file without changing its staging state. Unchecked files stay out of the commit.
 
-| Checked file | Included in the commit |
-| --- | --- |
-| Modified or untracked | The saved file contents. Git Ultra prompts you to save unsaved edits first. |
-| Staged | The version in Git’s index. |
-| Partially staged | **Only the staged changes.** The diff shows that version. Later edits remain in your working tree. |
-| Deleted or renamed | The deletion or both sides of the rename. |
-| Conflicted | Committing is blocked until you resolve the conflict in Source Control. |
+| Checked file          | Included in the commit                                                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| Modified or untracked | The saved file contents. Git Ultra prompts you to save unsaved edits first.                        |
+| Staged                | The version in Git’s index.                                                                        |
+| Partially staged      | **Only the staged changes.** The diff shows that version. Later edits remain in your working tree. |
+| Deleted or renamed    | The deletion or both sides of the rename.                                                          |
+| Conflicted            | Committing is blocked until you resolve the conflict in Source Control.                            |
 
 To include more lines from a partially staged file, stage those lines in Source Control, review the diff, and recheck the file if needed.
 
@@ -54,11 +54,11 @@ Click the branch name to search local and remote branches, switch branches, or c
 
 Each repository has its own draft message and checked files. Switching branches or moving HEAD clears the selection so you can review the new changes.
 
-| Action | What it does |
-| --- | --- |
-| **Fetch** | Updates remote references for all configured remotes. |
-| **Pull** | Brings changes from the current branch’s upstream into your local branch. |
-| **Push** | Sends local commits to the upstream. If the branch has no upstream, choose a remote to publish it. |
+| Action    | What it does                                                                                       |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| **Fetch** | Updates remote references for all configured remotes.                                              |
+| **Pull**  | Brings changes from the current branch’s upstream into your local branch.                          |
+| **Push**  | Sends local commits to the upstream. If the branch has no upstream, choose a remote to publish it. |
 
 **Commit & Push** also pushes earlier unpushed commits on the branch. If a push fails after the commit succeeds, your commit is saved locally. Resolve the remote issue and click **Push** to retry.
 

@@ -29,7 +29,7 @@ export type Action = 'refresh' | 'branches' | 'repositories' | 'pull' | 'push' |
 export type Request =
   | { type: 'ready' | 'openRepository' | 'initialize' }
   | { type: Action | 'tree'; repo: string }
-  | { type: 'diff'; repo: string; id: string }
+  | { type: 'diff' | 'ignore'; repo: string; id: string }
   | { type: 'commit'; repo: string; head: string; files: string[]; message: string; push: boolean };
 
 export type Response =

@@ -77,6 +77,16 @@ exports.run = async () => {
     localGit('config', 'user.email', 'test@example.invalid');
     localGit('config', 'commit.gpgsign', 'false');
     localGit('config', 'core.hooksPath', path.join(empty, '.git/hooks'));
+    fs.writeFileSync(path.join(empty, 'local.log'), 'private');
+    const log = loc('.file-row').filter({ hasText: 'local.log' });
+    await log.locator('.filename').click({ button: 'right' });
+    await page.getByText('Add to .gitignore', { exact: true }).click();
+    await log.waitFor({ state: 'detached' });
+    assert.equal(localGit('check-ignore', 'local.log'), 'local.log');
+    assert.equal(fs.readFileSync(path.join(empty, 'local.log'), 'utf8'), 'private');
+    console.log('✓ Ignored an untracked file from the Changes context menu');
+    fs.unlinkSync(path.join(empty, 'local.log'));
+    fs.unlinkSync(path.join(empty, '.gitignore'));
     fs.writeFileSync(path.join(empty, 'hello.txt'), 'First file\n');
     await loc('[aria-label="Include hello.txt"]').click();
     await loc('#message').fill('Initial commit');
